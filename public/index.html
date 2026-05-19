@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Assam Tea — Steeped in Silence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --amber: rgba(245,158,11,1);
+    --amber-80: rgba(245,158,11,0.8);
+    --amber-60: rgba(245,158,11,0.6);
+    --amber-30: rgba(245,158,11,0.3);
+    --amber-15: rgba(245,158,11,0.15);
+    --amber-08: rgba(245,158,11,0.08);
+    --ink: #030303;
+    --text-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+
+  html { scroll-behavior: auto; }
+
+  body {
+    background: var(--ink);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── LOADING SCREEN ────────────────────────────────────── */
+  #loading {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    z-index: 9999;
+    transition: opacity 0.8s ease;
+  }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+
+  #loading-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    color: var(--amber);
+    letter-spacing: 0.25em;
+    font-weight: 300;
+  }
+
+  #loading-bar-wrap {
+    width: 200px;
+    height: 1px;
+    background: rgba(245,158,11,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  #loading-bar-fill {
+    position: absolute;
+    left: 0; top: 0;
+    height: 100%;
+    width: 0%;
+    background: var(--amber-80);
+    transition: width 0.1s linear;
+  }
+
+  #loading-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.15em;
+  }
+
+  /* ── FIXED HEADER ──────────────────────────────────────── */
+  #header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    z-index: 200;
+    background: transparent;
+  }
+
+  #header-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--amber);
+    letter-spacing: 0.25em;
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  #header-shop {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  #header-shop:hover { color: var(--amber); }
+
+  /* ── SCROLL PROGRESS BAR ───────────────────────────────── */
+  #scroll-bar {
+    position: fixed;
+    right: 0; top: 0;
+    width: 2px;
+    height: 100vh;
+    background: rgba(245,158,11,0.15);
+    z-index: 100;
+  }
+  #scroll-bar-fill {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 0%;
+    background: rgba(245,158,11,0.8);
+    transition: height 0.05s linear;
+  }
+
+  /* ── VIDEO / CANVAS HERO ───────────────────────────────── */
+  #hero {
+    height: 800vh;
+    position: relative;
+  }
+
+  #canvas-sticky {
+    position: sticky;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #video-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── TEXT OVERLAYS ─────────────────────────────────────── */
+  .overlay {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 10;
+    text-shadow: var(--text-shadow);
+  }
+
+  /* 5% — ASSAM TEA brand title */
+  #ov-brand {
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(60px, 8vw, 120px);
+    letter-spacing: 0.3em;
+    color: rgba(245,158,11,0.9);
+    font-weight: 300;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  /* 18% — ancient wisdom */
+  #ov-wisdom {
+    bottom: 15%;
+    left: 8%;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(26px, 3vw, 42px);
+    color: rgba(255,255,255,0.85);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  #ov-wisdom .word { display: inline-block; opacity: 0; transform: translateY(8px); transition: opacity 0.4s, transform 0.4s; margin-right: 0.3em; }
+  #ov-wisdom .word.visible { opacity: 1; transform: none; }
+
+  /* 30% — six ingredients */
+  #ov-six {
+    top: 20%;
+    right: 8%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 2.5vw, 38px);
+    color: rgba(245,158,11,0.8);
+    font-weight: 400;
+    text-align: right;
+    line-height: 1.6;
+    transform: translateX(40px);
+    transition: transform 0.6s ease, opacity 0.6s ease;
+  }
+
+  /* 45% — watch nature */
+  #ov-nature {
+    bottom: 8%;
+    left: 8%;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* 58–64% — Pour. Wait. Breathe. */
+  #ov-pour-group {
+    left: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pwb-word {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 64px);
+    color: rgba(255,255,255,0.9);
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .pwb-word.visible { opacity: 1; transform: none; }
+
+  /* 72% — three minutes */
+  #ov-minutes {
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(28px, 3.5vw, 44px);
+    color: rgba(245,158,11,0.85);
+    font-weight: 300;
+    text-align: center;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  /* 85% — SEREN */
+  #ov-seren {
+    bottom: 12%;
+    right: 8%;
+    text-align: right;
+    line-height: 1.15;
+  }
+  #ov-seren .seren-big {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 6vw, 72px);
+    color: #fff;
+    font-weight: 300;
+    display: block;
+    overflow: hidden;
+  }
+  #ov-seren .seren-small {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2vw, 24px);
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+    display: block;
+    overflow: hidden;
+  }
+  .char-span { display: inline-block; opacity: 0; transform: translateY(100%); }
+
+  /* 95% — CTA button */
+  #ov-cta {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #ov-cta.visible { pointer-events: auto; }
+
+  #cta-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: rgba(245,158,11,0.9);
+    background: transparent;
+    border: 1px solid rgba(245,158,11,0.6);
+    padding: 18px 48px;
+    cursor: pointer;
+    transition: background 0.3s;
+    text-shadow: none;
+  }
+  #cta-btn:hover { background: rgba(245,158,11,0.15); }
+
+  /* ── PRODUCT CAROUSEL ──────────────────────────────────── */
+  #collection {
+    background: var(--ink);
+    padding: 120px 0 100px;
+  }
+
+  .collection-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+  .collection-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .collection-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 64px);
+    color: #fff;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .cards-track-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0 40px;
+  }
+  .cards-track-wrap::-webkit-scrollbar { display: none; }
+
+  .cards-track {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    align-items: stretch;
+    padding: 20px 0 40px;
+    min-width: min-content;
+  }
+
+  .card {
+    width: 380px;
+    height: 760px;
+    border-radius: 2px;
+    padding: 0 0 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1),
+                box-shadow 0.4s cubic-bezier(0.16,1,0.3,1);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 24px 80px rgba(245,158,11,0.12),
+                0 0 0 1px rgba(245,158,11,0.4);
+  }
+
+  .card-dawn {
+    background: linear-gradient(160deg, #1a0f00, #2d1a00);
+    border-top: 1px solid var(--amber);
+  }
+  .card-dusk {
+    background: linear-gradient(160deg, #0a0a0a, #1a0a00);
+    box-shadow: 0 0 0 1px rgba(245,158,11,0.3);
+  }
+  .card-night {
+    background: linear-gradient(160deg, #050510, #0a0a1a);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* product image at top of card */
+  .card-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    flex-shrink: 0;
+  }
+  .card-img-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .card-img-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    pointer-events: none;
+  }
+  .card-dawn .card-img-wrap::after {
+    background: linear-gradient(to bottom, transparent, #1a0f00);
+  }
+  .card-dusk .card-img-wrap::after {
+    background: linear-gradient(to bottom, transparent, #0a0a0a);
+  }
+  .card-night .card-img-wrap::after {
+    background: linear-gradient(to bottom, transparent, #050510);
+  }
+
+  /* inner content padding (replaces old padding on .card) */
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 28px 40px 0;
+    justify-content: space-between;
+  }
+
+  .card-badge {
+    position: absolute;
+    top: 230px;
+    right: 40px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    border: 1px solid rgba(245,158,11,0.4);
+    padding: 4px 8px;
+    z-index: 1;
+  }
+
+  .card-top { flex: 1; }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 300;
+    color: var(--amber);
+    line-height: 0.9;
+    margin-bottom: 16px;
+  }
+  .card-night .card-name { color: #fff; }
+
+  .card-blend {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 20px;
+  }
+
+  .card-ingredients {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .card-bottom {}
+
+  .card-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: #fff;
+    font-weight: 300;
+    margin-bottom: 20px;
+  }
+
+  .card-btn {
+    display: block;
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    background: transparent;
+    border: 1px solid rgba(245,158,11,0.4);
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.3s, border-color 0.3s;
+    margin-bottom: 20px;
+  }
+  .card-btn:hover { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.7); }
+
+  .card-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* ── NEWSLETTER ────────────────────────────────────────── */
+  #newsletter {
+    background-image:
+      linear-gradient(to bottom,
+        rgba(3,3,3,0.88) 0%,
+        rgba(3,3,3,0.60) 35%,
+        rgba(3,3,3,0.65) 65%,
+        rgba(3,3,3,0.95) 100%),
+      url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><radialGradient id="g" cx="50%25" cy="50%25" r="50%25"><stop offset="0%25" stop-color="%23302010"/><stop offset="100%25" stop-color="%23030303"/></radialGradient></defs><rect fill="url(%23g)" width="400" height="300"/></svg>');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    padding: 120px 40px;
+    text-align: center;
+  }
+
+  .newsletter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    color: #fff;
+    font-weight: 300;
+    margin-bottom: 16px;
+  }
+
+  .newsletter-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.05em;
+    margin-bottom: 48px;
+  }
+
+  .newsletter-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .newsletter-input {
+    width: 320px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(245,158,11,0.6);
+    padding: 12px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: #fff;
+    outline: none;
+    text-align: center;
+    letter-spacing: 0.05em;
+    margin-bottom: 32px;
+    transition: border-color 0.3s;
+  }
+  .newsletter-input::placeholder { color: rgba(255,255,255,0.25); }
+  .newsletter-input:focus { border-bottom-color: var(--amber); }
+
+  .newsletter-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--amber);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0;
+    position: relative;
+    transition: opacity 0.3s;
+  }
+  .newsletter-btn::after {
+    content: '';
+    display: block;
+    height: 1px;
+    background: var(--amber);
+    width: 0;
+    transition: width 0.3s;
+    margin-top: 3px;
+  }
+  .newsletter-btn:hover::after { width: 100%; }
+
+  /* ── FOOTER ────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid rgba(245,158,11,0.15);
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--amber);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+  }
+
+  .footer-copy {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-links {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.05em;
+    display: flex;
+    gap: 20px;
+  }
+  .footer-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s, text-decoration 0.3s;
+  }
+  .footer-links a:hover { color: #fff; text-decoration: underline; }
+
+  /* ── RESPONSIVE ────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    #header { padding: 0 20px; }
+    #ov-brand { font-size: 42px; }
+    .cards-track-wrap { padding: 0 20px; }
+    .cards-track { justify-content: flex-start; padding: 20px 0 40px; }
+    .card { width: 300px; height: 660px; }
+    .card-body { padding: 24px 28px 0; }
+    .card-name { font-size: 56px; }
+    footer { flex-direction: column; align-items: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LOADING SCREEN ──────────────────────────────────── -->
+<div id="loading">
+  <div id="loading-title">ASSAM TEA</div>
+  <div id="loading-bar-wrap">
+    <div id="loading-bar-fill"></div>
+  </div>
+  <div id="loading-label">Preparing your ritual...</div>
+</div>
+
+<!-- ── FIXED HEADER ────────────────────────────────────── -->
+<header id="header">
+  <a href="#" id="header-logo">ASSAM TEA</a>
+  <a href="#collection" id="header-shop">Shop</a>
+</header>
+
+<!-- ── SCROLL PROGRESS BAR ────────────────────────────── -->
+<div id="scroll-bar">
+  <div id="scroll-bar-fill"></div>
+</div>
+
+<!-- ── HERO — VIDEO CANVAS ────────────────────────────── -->
+<section id="hero">
+  <div id="canvas-sticky">
+    <canvas id="video-canvas"></canvas>
+
+    <!-- overlay: 5% brand -->
+    <div class="overlay" id="ov-brand">ASSAM TEA</div>
+
+    <!-- overlay: 18% wisdom -->
+    <div class="overlay" id="ov-wisdom">
+      <span class="word">A</span>
+      <span class="word">single</span>
+      <span class="word">bag.</span>
+      <br>
+      <span class="word">Ancient</span>
+      <span class="word">wisdom</span>
+      <span class="word">inside.</span>
+    </div>
+
+    <!-- overlay: 30% six ingredients -->
+    <div class="overlay" id="ov-six">Six ingredients.<br>Centuries of craft.</div>
+
+    <!-- overlay: 45% watch nature -->
+    <div class="overlay" id="ov-nature">Watch nature transform.</div>
+
+    <!-- overlay: 58–64% pour/wait/breathe -->
+    <div class="overlay" id="ov-pour-group">
+      <div class="pwb-word" id="pw-pour">Pour.</div>
+      <div class="pwb-word" id="pw-wait">Wait.</div>
+      <div class="pwb-word" id="pw-breathe">Breathe.</div>
+    </div>
+
+    <!-- overlay: 72% three minutes -->
+    <div class="overlay" id="ov-minutes">Three minutes.<br>That is all it takes.</div>
+
+    <!-- overlay: 85% SEREN -->
+    <div class="overlay" id="ov-seren">
+      <span class="seren-big" id="seren-big-text">SEREN.</span>
+      <span class="seren-small" id="seren-small-text">Steeped in silence.</span>
+    </div>
+
+    <!-- overlay: 95% CTA -->
+    <div class="overlay" id="ov-cta">
+      <button id="cta-btn" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">BEGIN YOUR RITUAL →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRODUCT CAROUSEL ────────────────────────────────── -->
+<section id="collection">
+  <div class="collection-header">
+    <span class="collection-eyebrow">The Collection</span>
+    <div class="collection-title">Choose your ritual.</div>
+  </div>
+  <div class="cards-track-wrap">
+    <div class="cards-track">
+
+      <!-- DAWN -->
+      <div class="card card-dawn">
+        <div class="card-img-wrap">
+          <img src="./dawn-product.jpg" alt="Dawn — Morning Clarity Blend" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">DAWN</div>
+            <div class="card-blend">Morning Clarity Blend</div>
+            <div class="card-ingredients">Tulsi. Rose. Cardamom. Green tea.</div>
+          </div>
+          <div class="card-bottom">
+            <div class="card-price">₹ 890</div>
+            <button class="card-btn">Add to Ritual</button>
+            <div class="card-meta">15 Bags · Organic · Assam Origin</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DUSK -->
+      <div class="card card-dusk">
+        <div class="card-badge">Bestseller</div>
+        <div class="card-img-wrap">
+          <img src="./dusk-product.jpg" alt="Dusk — Evening Unwind Blend" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">DUSK</div>
+            <div class="card-blend">Evening Unwind Blend</div>
+            <div class="card-ingredients">Chamomile. Rose. Cardamom. Black tea.</div>
+          </div>
+          <div class="card-bottom">
+            <div class="card-price">₹ 890</div>
+            <button class="card-btn">Add to Ritual</button>
+            <div class="card-meta">15 Bags · Organic · Assam Origin</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NIGHT -->
+      <div class="card card-night">
+        <div class="card-img-wrap">
+          <img src="./night-product.jpg" alt="Night — Deep Rest Blend" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">NIGHT</div>
+            <div class="card-blend">Deep Rest Blend</div>
+            <div class="card-ingredients">Ashwagandha. Rose. Lavender. White tea.</div>
+          </div>
+          <div class="card-bottom">
+            <div class="card-price">₹ 990</div>
+            <button class="card-btn">Add to Ritual</button>
+            <div class="card-meta">15 Bags · Organic · Assam Origin</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── NEWSLETTER ──────────────────────────────────────── -->
+<section id="newsletter">
+  <div class="newsletter-title">Join the ceremony.</div>
+  <div class="newsletter-sub">Be the first to know. No noise. Only ritual.</div>
+  <form class="newsletter-form" onsubmit="return false;">
+    <input class="newsletter-input" type="email" placeholder="your@email.com" />
+    <button class="newsletter-btn" type="submit">Begin →</button>
+  </form>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">ASSAM TEA</div>
+  <div class="footer-copy">© 2026 Assam Tea. Rooted in the hills.</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">YouTube</a>
+  </div>
+</footer>
+
+<!-- ── GSAP CDN ────────────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ── Elements ── */
+  const loadingEl      = document.getElementById('loading');
+  const loadBarFill    = document.getElementById('loading-bar-fill');
+  const canvas         = document.getElementById('video-canvas');
+  const ctx            = canvas.getContext('2d');
+  const scrollBarFill  = document.getElementById('scroll-bar-fill');
+
+  /* ── Canvas sizing ── */
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  /* ── Frame extraction ── */
+  const frames      = [];
+  let   totalFrames = 0;
+  let   loaded      = false;
+
+  const video = document.createElement('video');
+  video.src        = './tea-story-final.mp4';
+  video.muted      = true;
+  video.playsInline = true;
+  video.preload    = 'auto';
+
+  const offCanvas = document.createElement('canvas');
+  const offCtx    = offCanvas.getContext('2d');
+
+  /* target ~24fps extraction, cap at 600 frames for performance */
+  const TARGET_FPS  = 24;
+  const MAX_FRAMES  = 600;
+
+  function extractFrames(duration) {
+    totalFrames = Math.min(Math.floor(duration * TARGET_FPS), MAX_FRAMES);
+    const interval = duration / totalFrames;
+    let   frameIdx = 0;
+
+    offCanvas.width  = Math.min(window.innerWidth, 1920);
+    offCanvas.height = Math.round(offCanvas.width * (video.videoHeight / video.videoWidth));
+
+    function seekNext() {
+      if (frameIdx >= totalFrames) {
+        onAllFramesLoaded();
+        return;
+      }
+      video.currentTime = frameIdx * interval;
+    }
+
+    video.addEventListener('seeked', function onSeeked() {
+      offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
+      const img = new Image();
+      img.src = offCanvas.toDataURL('image/jpeg', 0.75);
+      frames.push(img);
+
+      const pct = ((frameIdx + 1) / totalFrames) * 100;
+      loadBarFill.style.width = pct + '%';
+
+      frameIdx++;
+      seekNext();
+    });
+
+    seekNext();
+  }
+
+  video.addEventListener('loadedmetadata', function () {
+    extractFrames(video.duration);
+  });
+
+  video.addEventListener('error', function () {
+    /* no video found — skip loading, show black canvas */
+    loaded = true;
+    totalFrames = 1;
+    frames.push(null);
+    dismissLoading();
+  });
+
+  function onAllFramesLoaded() {
+    loaded = true;
+    dismissLoading();
+    drawFrame(0);
+  }
+
+  function dismissLoading() {
+    loadBarFill.style.width = '100%';
+    setTimeout(function () {
+      loadingEl.classList.add('hidden');
+      setTimeout(function () { loadingEl.style.display = 'none'; }, 850);
+    }, 400);
+  }
+
+  function drawFrame(index) {
+    const f = frames[Math.max(0, Math.min(index, frames.length - 1))];
+    if (!f) return;
+    /* cover-fit the frame */
+    const cw = canvas.width, ch = canvas.height;
+    const iw = f.naturalWidth || offCanvas.width;
+    const ih = f.naturalHeight || offCanvas.height;
+    const scale = Math.max(cw / iw, ch / ih);
+    const dw = iw * scale, dh = ih * scale;
+    const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(f, dx, dy, dw, dh);
+  }
+
+  /* ── Scroll logic ── */
+  const hero = document.getElementById('hero');
+  let   rafPending = false;
+  let   lastProgress = 0;
+
+  function getScrollProgress() {
+    const heroTop    = hero.offsetTop;
+    const heroHeight = hero.offsetHeight - window.innerHeight;
+    const scrolled   = window.scrollY - heroTop;
+    return Math.max(0, Math.min(1, scrolled / heroHeight));
+  }
+
+  /* total page scroll for progress bar */
+  function getPageProgress() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    return maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  }
+
+  function onScroll() {
+    if (!loaded) return;
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function () {
+      rafPending = false;
+      const p = getScrollProgress();
+      lastProgress = p;
+
+      /* video frame */
+      const fi = Math.floor(p * (frames.length - 1));
+      drawFrame(fi);
+
+      /* scroll bar */
+      scrollBarFill.style.height = (getPageProgress() * 100) + '%';
+
+      /* overlays */
+      updateOverlays(p);
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ── Overlay helpers ── */
+  function setOp(el, op) {
+    el.style.opacity = Math.max(0, Math.min(1, op));
+  }
+
+  function linearFade(p, inStart, inEnd, outStart, outEnd) {
+    if (p < inStart) return 0;
+    if (p < inEnd)   return (p - inStart) / (inEnd - inStart);
+    if (outStart == null) return 1;
+    if (p < outStart) return 1;
+    if (p < outEnd)   return 1 - (p - outStart) / (outEnd - outStart);
+    return 0;
+  }
+
+  /* word-by-word for wisdom */
+  const wisdomWords = document.querySelectorAll('#ov-wisdom .word');
+  const pwbPour     = document.getElementById('pw-pour');
+  const pwbWait     = document.getElementById('pw-wait');
+  const pwbBreathe  = document.getElementById('pw-breathe');
+
+  /* Char spans — build once */
+  function buildChars(el) {
+    const txt = el.textContent;
+    el.innerHTML = '';
+    [...txt].forEach(function (ch) {
+      const s = document.createElement('span');
+      s.className = 'char-span';
+      s.textContent = ch;
+      el.appendChild(s);
+    });
+    return el.querySelectorAll('.char-span');
+  }
+
+  const serenBigChars   = buildChars(document.getElementById('seren-big-text'));
+  const serenSmallChars = buildChars(document.getElementById('seren-small-text'));
+
+  let serenBigDone   = false;
+  let serenSmallDone = false;
+
+  function revealChars(chars, progress, startP, endP, reverse) {
+    const total = chars.length;
+    const range = endP - startP;
+    chars.forEach(function (ch, i) {
+      const threshold = startP + (range * (i / total));
+      if (!reverse) {
+        const op = progress >= threshold ? 1 : 0;
+        const ty = progress >= threshold ? '0%' : '100%';
+        ch.style.opacity   = op;
+        ch.style.transform = 'translateY(' + ty + ')';
+      } else {
+        const op = progress < threshold ? 1 : 0;
+        ch.style.opacity = op;
+      }
+    });
+  }
+
+  function updateOverlays(p) {
+    /* ── 5%: ASSAM TEA brand ── */
+    const brandOp = linearFade(p, 0.03, 0.07, 0.13, 0.17);
+    setOp(document.getElementById('ov-brand'), brandOp);
+
+    /* ── 18%: Ancient wisdom — word by word ── */
+    const wisdomGroupOp = linearFade(p, 0.16, 0.20, 0.27, 0.30);
+    const wisdomEl = document.getElementById('ov-wisdom');
+    setOp(wisdomEl, wisdomGroupOp);
+    if (p >= 0.16 && p < 0.30) {
+      const wordRange = 0.26 - 0.16;
+      wisdomWords.forEach(function (w, i) {
+        const t = 0.16 + wordRange * (i / wisdomWords.length);
+        if (p >= t) {
+          w.classList.add('visible');
+        } else {
+          w.classList.remove('visible');
+        }
+      });
+    } else if (p >= 0.30) {
+      wisdomWords.forEach(function (w) { w.classList.remove('visible'); });
+    }
+
+    /* ── 30%: Six ingredients — slide from right ── */
+    const sixEl = document.getElementById('ov-six');
+    const sixOp = linearFade(p, 0.28, 0.33, 0.40, 0.44);
+    setOp(sixEl, sixOp);
+    if (p >= 0.28 && p < 0.44) {
+      const slide = 1 - Math.min(1, (p - 0.28) / 0.05);
+      sixEl.style.transform = 'translateX(' + (slide * 40) + 'px)';
+    } else {
+      sixEl.style.transform = 'translateX(0)';
+    }
+
+    /* ── 45%: Watch nature ── */
+    const natOp = linearFade(p, 0.43, 0.47, 0.53, 0.57);
+    setOp(document.getElementById('ov-nature'), natOp);
+
+    /* ── 58–70%: Pour / Wait / Breathe ── */
+    const pourGroupOp = linearFade(p, 0.56, 0.60, 0.68, 0.72);
+    const pourGroup   = document.getElementById('ov-pour-group');
+    setOp(pourGroup, pourGroupOp);
+
+    if (p >= 0.56) {
+      if (p >= 0.58) pwbPour.classList.add('visible'); else pwbPour.classList.remove('visible');
+      if (p >= 0.61) pwbWait.classList.add('visible'); else pwbWait.classList.remove('visible');
+      if (p >= 0.64) pwbBreathe.classList.add('visible'); else pwbBreathe.classList.remove('visible');
+    } else {
+      pwbPour.classList.remove('visible');
+      pwbWait.classList.remove('visible');
+      pwbBreathe.classList.remove('visible');
+    }
+
+    /* ── 72%: Three minutes ── */
+    const minOp = linearFade(p, 0.70, 0.74, 0.82, 0.86);
+    setOp(document.getElementById('ov-minutes'), minOp);
+
+    /* ── 85%: SEREN char-by-char ── */
+    const serenEl = document.getElementById('ov-seren');
+    const serenOp = linearFade(p, 0.83, 0.87, 0.93, 0.96);
+    setOp(serenEl, serenOp);
+    if (p >= 0.83) {
+      revealChars(serenBigChars,   p, 0.84, 0.90, false);
+      revealChars(serenSmallChars, p, 0.87, 0.92, false);
+    } else {
+      serenBigChars.forEach(function (c) { c.style.opacity = 0; c.style.transform = 'translateY(100%)'; });
+      serenSmallChars.forEach(function (c) { c.style.opacity = 0; c.style.transform = 'translateY(100%)'; });
+    }
+
+    /* ── 95%: CTA button ── */
+    const ctaEl = document.getElementById('ov-cta');
+    const ctaOp = linearFade(p, 0.93, 0.97, null, null);
+    setOp(ctaEl, ctaOp);
+    if (ctaOp > 0.1) ctaEl.classList.add('visible');
+    else              ctaEl.classList.remove('visible');
+  }
+
+  /* ── Initial draw (before scroll) ── */
+  drawFrame(0);
+  updateOverlays(0);
+
+  /* ── GSAP scroll animations for collection section ── */
+  gsap.from('.collection-header', {
+    scrollTrigger: { trigger: '#collection', start: 'top 80%' },
+    opacity: 0,
+    y: 40,
+    duration: 1.2,
+    ease: 'power3.out'
+  });
+
+  gsap.from('.card', {
+    scrollTrigger: { trigger: '.cards-track', start: 'top 85%' },
+    opacity: 0,
+    y: 60,
+    stagger: 0.15,
+    duration: 1,
+    ease: 'power3.out'
+  });
+
+  gsap.from('.newsletter-title, .newsletter-sub, .newsletter-form', {
+    scrollTrigger: { trigger: '#newsletter', start: 'top 80%' },
+    opacity: 0,
+    y: 30,
+    stagger: 0.2,
+    duration: 1.1,
+    ease: 'power3.out'
+  });
+
+  /* ── Force char transitions to happen without CSS transition lag ── */
+  document.querySelectorAll('.char-span').forEach(function (c) {
+    c.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+  });
+
+}());
+</script>
+
+</body>
+</html>
